@@ -22,6 +22,8 @@ locals {
     devices   = "lan"  # Devices
     packer    = "opt3" # CloudServers52
     tailscale = "opt5" # Tailscale
+    wan       = "wan"  # WAN (v4 default gateway WAN_DHCP)
+    wan2      = "opt6" # WAN_2 (Xfinity; v4 WAN_2_DHCP, v6 WAN_2V6)
   }
   internal_interfaces = [local.interface.devices, local.interface.mgmt, local.interface.infra, local.interface.packer]
   internal_categories = [

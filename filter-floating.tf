@@ -24,9 +24,9 @@ import {
   id = "71e6d6c3-1c85-4313-a144-bb8eade291ab"
 }
 
-# DNS is forced to the firewall's resolver: a Destination NAT rule per internal interface redirects :53 to
-# 127.0.0.1, and these two block whatever isn't redirected: plain DNS (:53) and DNS over TLS (:853) to any
-# host but this firewall.
+# DNS is forced to the firewall's resolver: one Destination NAT rule on the internal interfaces
+# (nat-internal.tf) redirects IPv4 :53 to 127.0.0.1, and these two block whatever isn't redirected: plain
+# DNS (:53) and DNS over TLS (:853) to any host but this firewall.
 resource "opnsense_firewall_filter" "floating_block_dns_not_self" {
   description = "Block Devices DNS not this firewall"
   sequence    = 338

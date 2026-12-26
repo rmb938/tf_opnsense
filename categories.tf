@@ -1,5 +1,5 @@
-# Firewall → Categories. One per internal network, so the GUI can group and colour its rules. They don't
-# change what a rule matches. `auto` (delete when unused) stays at its default, false.
+# Firewall → Categories. One per internal network plus one for the uplinks, so the GUI can group and colour
+# its rules. They don't change what a rule matches. `auto` (delete when unused) stays at its default, false.
 
 resource "opnsense_firewall_category" "mgmt" {
   name  = "Management"
@@ -49,4 +49,15 @@ resource "opnsense_firewall_category" "tailscale" {
 import {
   to = opnsense_firewall_category.tailscale
   id = "6de38915-f0d9-4809-add6-c1f3e8f4356a"
+}
+
+# For the rules on the uplinks (WAN, WAN_2): port forwards and NPTv6.
+resource "opnsense_firewall_category" "wan" {
+  name  = "WAN"
+  color = "e01b24"
+}
+
+import {
+  to = opnsense_firewall_category.wan
+  id = "1584f347-1882-42f3-840f-3b90999c06cf"
 }

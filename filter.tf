@@ -10,7 +10,7 @@
 #
 # Rule order within a group (first match wins), always in three layers:
 #   1. specific pass rules: the exceptions (a host, a port, the firewall's GUI from one machine);
-#   2. block rules;
+#   2. block rules (action reject on our internal interfaces; the WAN keeps OPNsense's silent default deny);
 #   3. broad pass rules: the default allows that let the rest out to the internet.
 # Every rule is a `modules/rule` call: its `tier` (exception, block, default) picks the sequence range
 # (10,000+, 50,000+, 900,000+), the action and logging, and `index` orders rules within a tier (B47).

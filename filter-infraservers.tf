@@ -18,7 +18,7 @@ resource "opnsense_firewall_filter" "infra_allow_ipv6" {
     source = {
       net = local.interface.infra
     }
-    log = true
+    log = false
   }
 }
 
@@ -44,7 +44,7 @@ resource "opnsense_firewall_filter" "infra_allow_ipv4" {
     source = {
       net = local.interface.infra
     }
-    log = true
+    log = false
   }
 }
 

@@ -18,7 +18,7 @@ resource "opnsense_firewall_filter" "packer_allow_ipv6" {
     source = {
       net = local.interface.packer
     }
-    log = true
+    log = false
   }
 }
 
@@ -44,7 +44,7 @@ resource "opnsense_firewall_filter" "packer_allow_ipv4" {
     source = {
       net = local.interface.packer
     }
-    log = true
+    log = false
   }
 }
 

@@ -7,6 +7,9 @@
 #
 # Order: floating rules first, then per-interface rules, each by `sequence` (it only orders rules within the
 # same group, so the numbers don't need to be unique). Every attribute left out is the provider default.
+#
+# Logging: block rules log (the DNS/DoT blocks show who tries to bypass the firewall's resolver); pass rules
+# don't, since logging every allowed connection only fills the filter log.
 # The `import {}` blocks next to each rule record its UUID from the import (2026-12-26).
 
 # Each rule's `categories` point at categories.tf (GUI grouping only).

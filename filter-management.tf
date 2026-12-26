@@ -18,7 +18,7 @@ resource "opnsense_firewall_filter" "mgmt_allow_ipv4" {
     source = {
       net = local.interface.mgmt
     }
-    log = true
+    log = false
   }
 }
 
@@ -44,7 +44,7 @@ resource "opnsense_firewall_filter" "mgmt_allow_ipv6" {
     source = {
       net = local.interface.mgmt
     }
-    log = true
+    log = false
   }
 }
 
@@ -73,7 +73,7 @@ resource "opnsense_firewall_filter" "mgmt_anti_lockout_https" {
       net  = "(self)"
       port = "https"
     }
-    log = true
+    log = false
   }
 }
 
@@ -100,7 +100,7 @@ resource "opnsense_firewall_filter" "mgmt_anti_lockout_http" {
       net  = "(self)"
       port = "http"
     }
-    log = true
+    log = false
   }
 }
 

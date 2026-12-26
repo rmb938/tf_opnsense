@@ -79,7 +79,7 @@ module "floating_block_dns_not_self" {
   tier   = "block"
   index  = 0
 
-  description = "Block Devices DNS not this firewall"
+  description = "Block DNS not this firewall"
   interfaces  = local.internal_interfaces
   categories  = local.internal_categories
   ip_protocol = "inet46"
@@ -106,7 +106,7 @@ module "floating_block_dot_not_self" {
   tier   = "block"
   index  = 1
 
-  description = "Block Devices DNS over TLS not this firewall"
+  description = "Block DNS over TLS not this firewall"
   interfaces  = local.internal_interfaces
   categories  = local.internal_categories
   ip_protocol = "inet46"

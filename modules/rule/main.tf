@@ -2,12 +2,12 @@
 # then blocks, then default allows) holds by construction:
 #
 #   tier        sequence             action  log
-#   exception   10,000 + 100*index   pass    false
-#   block       50,000 + 100*index   block   true
-#   default    900,000 + 100*index   pass    false
+#   exception   10,000 + 10*index   pass    false
+#   block       50,000 + 10*index   block   true
+#   default    900,000 + 10*index   pass    false
 #
-# `index` orders rules within a tier of the same group (one interface, or floating). OPNsense's maximum
-# sequence is 999,999. Direction is always `in`. Every input left null is the provider default.
+# `index` orders rules within a tier of the same group (one interface, or floating). The step of 10 leaves
+# room to put a quick GUI rule between two of ours. OPNsense's maximum sequence is 999,999. Direction is always `in`. Every input left null is the provider default.
 
 terraform {
   required_providers {
@@ -28,12 +28,12 @@ variable "tier" {
 }
 
 variable "index" {
-  description = "Position within the tier: 0–99 for exception and block, 0–999 for default."
+  description = "Position within the tier: 0–999 for exception and block, 0–9999 for default."
   type        = number
 
   validation {
-    condition     = var.index >= 0 && floor(var.index) == var.index && var.index <= (var.tier == "default" ? 999 : 99)
-    error_message = "index must be a whole number, 0–99 (exception, block) or 0–999 (default)."
+    condition     = var.index >= 0 && floor(var.index) == var.index && var.index <= (var.tier == "default" ? 9999 : 999)
+    error_message = "index must be a whole number, 0–999 (exception, block) or 0–9999 (default)."
   }
 }
 
@@ -139,7 +139,7 @@ locals {
 
 resource "opnsense_firewall_filter" "this" {
   description = var.description
-  sequence    = coalesce(var.sequence_override, local.base[var.tier] + 100 * var.index)
+  sequence    = coalesce(var.sequence_override, local.base[var.tier] + 10 * var.index)
   categories  = var.categories
   enabled     = var.enabled
 

@@ -1,13 +1,15 @@
 # One OPNsense filter rule (Firewall → Rules), placed by tier so the rule order in `filter.tf` (exceptions,
 # then blocks, then default allows) holds by construction:
 #
-#   tier        sequence             action  log
-#   exception   10,000 + 10*index   pass    false
-#   block       50,000 + 10*index   block   true
-#   default    900,000 + 10*index   pass    false
+#   tier        sequence            action  log
+#   exception    10,000 + 10*index  pass    false
+#   block        50,000 + 10*index  block   true
+#   default     900,000 + 10*index  pass    false
 #
 # `index` orders rules within a tier of the same group (one interface, or floating). The step of 10 leaves
-# room to put a quick GUI rule between two of ours. OPNsense's maximum sequence is 999,999. Direction is always `in`. Every input left null is the provider default.
+# room to put a quick GUI rule between two of ours. OPNsense's maximum sequence is 999,999.
+# Direction is always `in`. Every input left null is the provider default. Inputs exist only for what some
+# rule sets; add one (and pass it to the resource) when a rule needs it.
 
 terraform {
   required_providers {
@@ -65,8 +67,13 @@ variable "enabled" {
 }
 
 variable "ip_protocol" {
-  description = "inet, inet6 or inet46."
+  description = "inet (IPv4), inet6 (IPv6) or inet46 (both)."
   type        = string
+
+  validation {
+    condition     = contains(["inet", "inet6", "inet46"], var.ip_protocol)
+    error_message = "ip_protocol must be inet, inet6 or inet46."
+  }
 }
 
 variable "protocol" {
@@ -78,9 +85,7 @@ variable "protocol" {
 # reserved module argument.
 variable "src" {
   type = object({
-    net    = optional(string)
-    invert = optional(bool)
-    port   = optional(string)
+    net = string
   })
   default = null
 }
@@ -94,38 +99,9 @@ variable "dst" {
   default = null
 }
 
-variable "source_routing" {
-  type = object({
-    gateway          = optional(string)
-    reply_to         = optional(string)
-    disable_reply_to = optional(bool)
-  })
-  default = null
-}
-
-# Rarely used: passed to the resource as given (see the provider docs for their attributes).
-variable "internal_tagging" {
-  type    = any
-  default = null
-}
-
-variable "priority" {
-  type    = any
-  default = null
-}
-
-variable "stateful_firewall" {
-  type    = any
-  default = null
-}
-
-variable "traffic_shaping" {
-  type    = any
-  default = null
-}
-
-variable "no_xmlrpc_sync" {
-  type    = bool
+# Policy routing (`source_routing.gateway`): a gateway or gateway group name.
+variable "gateway" {
+  type    = string
   default = null
 }
 
@@ -157,12 +133,9 @@ resource "opnsense_firewall_filter" "this" {
     log         = var.tier == "block"
   }
 
-  source_routing    = var.source_routing
-  internal_tagging  = var.internal_tagging
-  priority          = var.priority
-  stateful_firewall = var.stateful_firewall
-  traffic_shaping   = var.traffic_shaping
-  no_xmlrpc_sync    = var.no_xmlrpc_sync
+  source_routing = var.gateway == null ? null : {
+    gateway = var.gateway
+  }
 }
 
 output "id" {

@@ -374,9 +374,7 @@ module "devices_ipv6_out_xfinity_first" {
   src = {
     net = local.interface.devices
   }
-  source_routing = {
-    gateway = "WANv6_XFINITY_FIRST"
-  }
+  gateway = "WANv6_XFINITY_FIRST"
 }
 
 moved {

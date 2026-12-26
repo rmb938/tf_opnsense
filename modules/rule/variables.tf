@@ -21,6 +21,20 @@ variable "index" {
   }
 }
 
+# Block tier only. Reject answers at once (TCP RST, ICMP unreachable), so a blocked client fails fast instead
+# of timing out, and DoT falls back to plain DNS quickly. Use `block` (silent drop) only on rules facing the
+# internet, where a reply would reach spoofed sources (B47d).
+variable "action" {
+  description = "block tier: reject (default) or block. Leave unset on the other tiers (always pass)."
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.tier == "block" ? contains(["reject", "block"], coalesce(var.action, "reject")) : var.action == null
+    error_message = "action is only for the block tier, and must be reject or block."
+  }
+}
+
 variable "description" {
   type = string
 }

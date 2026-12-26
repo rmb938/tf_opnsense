@@ -1,10 +1,10 @@
 # CloudServers52 (opt3): the Packer build VMs.
 
 # B22 (inter-VLAN default deny): a build VM reaches only the internet (packages) and the firewall's DNS
-# (floating rule) and DHCP (automatic rules). Packer itself runs on magic-pie and SSHes in from Devices; the
-# build VM gets its cloud-init from a Proxmox drive, so it never connects back. Anything a build turns out to
-# need on the LAN shows as a logged reject in Live View (filter on igb7): add an exception above these for it.
-# v4 only; the v6 blocks come in a later PR.
+# and NTP (floating rules) and DHCP (automatic rules). Packer itself runs on magic-pie and SSHes in from
+# Devices; the build VM gets its cloud-init from a Proxmox drive, so it never connects back. Anything a build
+# turns out to need on the LAN shows as a logged reject in Live View (filter on igb7): add an exception above
+# these for it. v4 only; the v6 blocks come in a later PR.
 
 # The firewall's GUI/SSH. Its own rule: `(self)` includes the firewall's WAN addresses, which rfc1918 doesn't cover.
 module "packer_block_to_fw_admin" {

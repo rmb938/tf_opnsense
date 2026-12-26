@@ -2,10 +2,9 @@
 
 # Default allow out, v4 + v6. Servers use the default v6 gateway (the HE tunnel), on purpose.
 module "infra_allow_ipv4" {
-  source            = "./modules/rule"
-  tier              = "default"
-  index             = 0
-  sequence_override = 201
+  source = "./modules/rule"
+  tier   = "default"
+  index  = 0
 
   description = "Default allow LAN to any rule"
   interfaces  = [local.interface.infra]
@@ -28,10 +27,9 @@ import {
 }
 
 module "infra_allow_ipv6" {
-  source            = "./modules/rule"
-  tier              = "default"
-  index             = 1
-  sequence_override = 151
+  source = "./modules/rule"
+  tier   = "default"
+  index  = 1
 
   description = "Default allow LAN IPv6 to any rule"
   interfaces  = [local.interface.infra]

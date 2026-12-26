@@ -14,7 +14,7 @@
 #   3. broad pass rules: the default allows that let the rest out to the internet.
 # Every rule is a `modules/rule` call: its `tier` (exception, block, default) picks the sequence range
 # (10,000+, 50,000+, 900,000+), the action and logging, and `index` orders rules within a tier (B47).
-# `sequence_override` keeps today's numbers until the renumber PRs (B47b, B47c) remove it.
+# `sequence_override` keeps the exception rules' old numbers until B47c removes it.
 # Never put an exception below a block, even one that looks unrelated: `(self)` also covers the firewall's
 # addresses in every other VLAN, so a net block (e.g. Devices → MANAGEMENT) catches a GUI allow to
 # 192.168.20.254 first (B22b, #11).

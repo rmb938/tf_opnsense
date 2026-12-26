@@ -199,10 +199,9 @@ import {
 # Nothing else from Devices reaches the other VLANs: not the rest of InfraServers (OpenBao, Consul,
 # TrueNAS UI), MANAGEMENT (IPMI) or the Packer build VMs. Logged, so a missing exception shows in Live View.
 module "devices_block_to_infra" {
-  source            = "./modules/rule"
-  tier              = "block"
-  index             = 0
-  sequence_override = 306
+  source = "./modules/rule"
+  tier   = "block"
+  index  = 0
 
   description = "Block Devices to InfraServers"
   interfaces  = [local.interface.devices]
@@ -223,10 +222,9 @@ moved {
 }
 
 module "devices_block_to_mgmt" {
-  source            = "./modules/rule"
-  tier              = "block"
-  index             = 1
-  sequence_override = 307
+  source = "./modules/rule"
+  tier   = "block"
+  index  = 1
 
   description = "Block Devices to MANAGEMENT"
   interfaces  = [local.interface.devices]
@@ -247,10 +245,9 @@ moved {
 }
 
 module "devices_block_to_packer" {
-  source            = "./modules/rule"
-  tier              = "block"
-  index             = 2
-  sequence_override = 308
+  source = "./modules/rule"
+  tier   = "block"
+  index  = 2
 
   description = "Block Devices to CloudServers52"
   interfaces  = [local.interface.devices]
@@ -273,10 +270,9 @@ moved {
 # The firewall's GUI/SSH from every other Devices host. Matches only TCP 22/80/443 to the firewall's own
 # addresses, so DHCP, DNS and NTP to the firewall still pass.
 module "devices_block_to_fw_admin" {
-  source            = "./modules/rule"
-  tier              = "block"
-  index             = 3
-  sequence_override = 310
+  source = "./modules/rule"
+  tier   = "block"
+  index  = 3
 
   description = "Block Devices to the firewall GUI/SSH"
   interfaces  = [local.interface.devices]
@@ -299,10 +295,9 @@ moved {
 
 # Default allow out, IPv4.
 module "devices_allow_ipv4" {
-  source            = "./modules/rule"
-  tier              = "default"
-  index             = 0
-  sequence_override = 351
+  source = "./modules/rule"
+  tier   = "default"
+  index  = 0
 
   description = "Default allow LAN to any rule"
   interfaces  = [local.interface.devices]
@@ -329,10 +324,9 @@ import {
 # local (alias LocalIPv6: our HE /48, ULA, link-local, multicast) passes with normal routing, so it isn't
 # pushed out the WAN by the second rule.
 module "devices_ipv6_to_local_nets" {
-  source            = "./modules/rule"
-  tier              = "default"
-  index             = 1
-  sequence_override = 401
+  source = "./modules/rule"
+  tier   = "default"
+  index  = 1
 
   description = "Allow IPv6 to local nets"
   interfaces  = [local.interface.devices]
@@ -361,10 +355,9 @@ import {
 # first, HE tunnel as fallback). "Skip rules when gateway is down" stays off: on, this rule would vanish when
 # the group is down and Devices v6 would hit the default deny.
 module "devices_ipv6_out_xfinity_first" {
-  source            = "./modules/rule"
-  tier              = "default"
-  index             = 2
-  sequence_override = 402
+  source = "./modules/rule"
+  tier   = "default"
+  index  = 2
 
   description = "Allow IPv6 out (Xfinity first, HE fallback)"
   interfaces  = [local.interface.devices]

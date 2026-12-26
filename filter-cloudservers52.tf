@@ -4,7 +4,7 @@
 # and NTP (floating rules) and DHCP (automatic rules). Packer itself runs on magic-pie and SSHes in from
 # Devices; the build VM gets its cloud-init from a Proxmox drive, so it never connects back. Anything a build
 # turns out to need on the LAN shows as a logged reject in Live View (filter on igb7): add an exception above
-# these for it. v4 only; the v6 blocks come in a later PR.
+# these for it.
 
 # The firewall's GUI/SSH. Its own rule: `(self)` includes the firewall's WAN addresses, which rfc1918 doesn't cover.
 module "packer_block_to_fw_admin" {
@@ -15,7 +15,7 @@ module "packer_block_to_fw_admin" {
   description = "Block CloudServers52 to the firewall GUI/SSH"
   interfaces  = [local.interface.packer]
   categories  = [opnsense_firewall_category.packer.id]
-  ip_protocol = "inet"
+  ip_protocol = "inet46"
   protocol    = "TCP"
   src = {
     net = local.interface.packer
@@ -43,6 +43,27 @@ module "packer_block_to_rfc1918" {
   }
   dst = {
     net = opnsense_firewall_alias.rfc1918.name
+  }
+}
+
+# The v6 counterpart: LocalIPv6 is our HE /48 (every VLAN's v6 prefix and the firewall's own addresses), ULA,
+# link-local and multicast. ND, RA and DHCPv6 still pass on the automatic rules, DNS and NTP to the firewall
+# on the floating rules, both before this.
+module "packer_block_to_local_ipv6" {
+  source = "./modules/rule"
+  tier   = "block"
+  index  = 2
+
+  description = "Block CloudServers52 to local IPv6 networks"
+  interfaces  = [local.interface.packer]
+  categories  = [opnsense_firewall_category.packer.id]
+  ip_protocol = "inet6"
+  protocol    = "any"
+  src = {
+    net = local.interface.packer
+  }
+  dst = {
+    net = opnsense_firewall_alias.local_ipv6.name
   }
 }
 

@@ -1,5 +1,84 @@
 # InfraServers (opt2)
 
+# B22 (inter-VLAN default deny): servers and VMs never open connections into the other VLANs or to the
+# firewall's GUI/SSH. Replies to connections opened from Devices (magic-pie, HAProxy, Plex, SMB) still pass,
+# since the firewall keeps state for those. DNS to the firewall passes on the floating rule, DHCP on the
+# automatic rules, and the internet on the default allow below. v4 only; the v6 blocks come in a later PR.
+
+# The firewall's GUI/SSH. Its own rule: `(self)` includes the firewall's WAN addresses, which no net block covers.
+module "infra_block_to_fw_admin" {
+  source = "./modules/rule"
+  tier   = "block"
+  index  = 0
+
+  description = "Block InfraServers to the firewall GUI/SSH"
+  interfaces  = [local.interface.infra]
+  categories  = [opnsense_firewall_category.infra.id]
+  ip_protocol = "inet"
+  protocol    = "TCP"
+  src = {
+    net = local.interface.infra
+  }
+  dst = {
+    net  = "(self)"
+    port = opnsense_firewall_alias.fw_admin_ports.name
+  }
+}
+
+module "infra_block_to_devices" {
+  source = "./modules/rule"
+  tier   = "block"
+  index  = 1
+
+  description = "Block InfraServers to Devices"
+  interfaces  = [local.interface.infra]
+  categories  = [opnsense_firewall_category.infra.id]
+  ip_protocol = "inet"
+  protocol    = "any"
+  src = {
+    net = local.interface.infra
+  }
+  dst = {
+    net = local.interface.devices
+  }
+}
+
+module "infra_block_to_mgmt" {
+  source = "./modules/rule"
+  tier   = "block"
+  index  = 2
+
+  description = "Block InfraServers to MANAGEMENT"
+  interfaces  = [local.interface.infra]
+  categories  = [opnsense_firewall_category.infra.id]
+  ip_protocol = "inet"
+  protocol    = "any"
+  src = {
+    net = local.interface.infra
+  }
+  dst = {
+    net = local.interface.mgmt
+  }
+}
+
+module "infra_block_to_packer" {
+  source = "./modules/rule"
+  tier   = "block"
+  index  = 3
+
+  description = "Block InfraServers to CloudServers52"
+  interfaces  = [local.interface.infra]
+  categories  = [opnsense_firewall_category.infra.id]
+  ip_protocol = "inet"
+  protocol    = "any"
+  src = {
+    net = local.interface.infra
+  }
+  dst = {
+    net = local.interface.packer
+  }
+}
+
 # Default allow out, v4 + v6. Servers use the default v6 gateway (the HE tunnel), on purpose.
 module "infra_allow_ipv4" {
   source = "./modules/rule"

@@ -46,6 +46,16 @@ resource "opnsense_firewall_alias" "living_room_desktop" {
   content     = ["192.168.26.102"]
 }
 
+# Every private IPv4 range (RFC 1918). CloudServers52 blocks all of it, so a Packer build VM reaches only the
+# internet and the firewall's DNS: it can't reach the other VLANs, the firewall's own addresses, or any
+# private network added later.
+resource "opnsense_firewall_alias" "rfc1918" {
+  name        = "rfc1918"
+  type        = "network"
+  description = "Private IPv4 ranges (RFC 1918)"
+  content     = ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"]
+}
+
 # A rule's port field takes one port, range or alias, so port lists are aliases.
 # The firewall's own admin services: SSH, GUI over HTTP (redirects to HTTPS) and HTTPS.
 resource "opnsense_firewall_alias" "fw_admin_ports" {

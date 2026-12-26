@@ -34,3 +34,30 @@ import {
   to = opnsense_firewall_nat_port_forward.internal_dns_redirect
   id = "4ce223f1-41bb-4a3d-b1f3-0711a308d2f1"
 }
+
+# The same redirect for IPv6 :53. Without it the floating DNS block (inet46) drops v6 queries to public
+# resolvers, so clients time out before falling back, instead of being answered like v4.
+# The target can't be ::1: "You cannot NAT to [::1] (the IPv6 localhost) or any other link-local addresses.
+# IPv6 requires routable addresses for NAT" (docs.opnsense.org/manual/nat.html, Destination NAT). So it's
+# the firewall's static HE address on InfraServers. Unbound must keep listening on that interface (Services →
+# Unbound DNS → Network Interfaces) and its access lists must cover every internal v6 network. Replies are
+# rewritten back to the address the client asked, as for v4.
+resource "opnsense_firewall_nat_port_forward" "internal_dns_redirect_v6" {
+  description = "IPv6 devices for opnsense dns"
+  sequence    = 201
+  # categories = local.internal_categories
+
+  interface   = local.internal_interfaces
+  ip_protocol = "inet6"
+  protocol    = "tcp/udp"
+
+  destination = {
+    invert = true
+    net    = "(self)"
+    port   = "domain"
+  }
+
+  target = {
+    ip = "2001:470:c14c:1::1"
+  }
+}

@@ -20,7 +20,7 @@ locals {
 
 resource "opnsense_firewall_filter" "this" {
   description = var.description
-  sequence    = coalesce(var.sequence_override, local.base[var.tier] + 10 * var.index)
+  sequence    = local.base[var.tier] + 10 * var.index
   categories  = var.categories
   enabled     = var.enabled
 

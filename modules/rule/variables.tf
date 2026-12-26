@@ -21,14 +21,6 @@ variable "index" {
   }
 }
 
-# Temporary (B47a/b/c): keeps a rule at its old sequence while the renumber goes out in steps. Remove when
-# no rule sets it.
-variable "sequence_override" {
-  description = "Use this sequence instead of the tier's. Temporary, for the renumber only."
-  type        = number
-  default     = null
-}
-
 variable "description" {
   type = string
 }

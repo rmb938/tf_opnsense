@@ -3,10 +3,9 @@
 # All IPv4 ping and other ICMP passes on every interface, before any interface rule. Kept on purpose (user,
 # 2026-12-25), so firewall checks use TCP, not ping.
 module "floating_ipv4_icmp" {
-  source            = "./modules/rule"
-  tier              = "exception"
-  index             = 0
-  sequence_override = 111
+  source = "./modules/rule"
+  tier   = "exception"
+  index  = 0
 
   description = "IPv4 ICMP"
   interfaces  = []
@@ -26,10 +25,9 @@ import {
 
 # Lets every internal network reach the firewall's own resolver on :53 (where the DNS redirect sends it).
 module "floating_pass_dns_to_self" {
-  source            = "./modules/rule"
-  tier              = "exception"
-  index             = 1
-  sequence_override = 601
+  source = "./modules/rule"
+  tier   = "exception"
+  index  = 1
 
   description = "Allow DNS to firewall for All"
   interfaces  = local.internal_interfaces

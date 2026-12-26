@@ -3,10 +3,9 @@
 # Copies of the automatic anti-lockout rule (GUI on :443, :80 for the redirect), which is turned off under
 # Firewall → Settings → Advanced. They let anything on this network reach the GUI.
 module "mgmt_anti_lockout_https" {
-  source            = "./modules/rule"
-  tier              = "exception"
-  index             = 0
-  sequence_override = 101
+  source = "./modules/rule"
+  tier   = "exception"
+  index  = 0
 
   description = "Anti-Lockout Rule"
   interfaces  = [local.interface.mgmt]
@@ -30,10 +29,9 @@ import {
 }
 
 module "mgmt_anti_lockout_http" {
-  source            = "./modules/rule"
-  tier              = "exception"
-  index             = 1
-  sequence_override = 126
+  source = "./modules/rule"
+  tier   = "exception"
+  index  = 1
 
   description = "Anti-Lockout Rule"
   interfaces  = [local.interface.mgmt]

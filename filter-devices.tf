@@ -19,7 +19,7 @@ resource "opnsense_firewall_filter" "devices_anti_lockout_https" {
       net  = "(self)"
       port = "https"
     }
-    log = true
+    log = false
   }
 }
 
@@ -46,7 +46,7 @@ resource "opnsense_firewall_filter" "devices_anti_lockout_http" {
       net  = "(self)"
       port = "http"
     }
-    log = true
+    log = false
   }
 }
 
@@ -73,7 +73,7 @@ resource "opnsense_firewall_filter" "devices_allow_ipv4" {
     source = {
       net = local.interface.devices
     }
-    log = true
+    log = false
   }
 }
 
@@ -106,7 +106,7 @@ resource "opnsense_firewall_filter" "devices_ipv6_to_local_nets" {
     destination = {
       net = opnsense_firewall_alias.local_ipv6.name
     }
-    log = true
+    log = false
   }
 }
 
@@ -135,7 +135,7 @@ resource "opnsense_firewall_filter" "devices_ipv6_out_xfinity_first" {
     source = {
       net = local.interface.devices
     }
-    log = true
+    log = false
   }
 
   source_routing = {

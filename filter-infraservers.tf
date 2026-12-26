@@ -3,7 +3,8 @@
 # B22 (inter-VLAN default deny): servers and VMs never open connections into the other VLANs or to the
 # firewall's GUI/SSH. Replies to connections opened from Devices (magic-pie, HAProxy, Plex, SMB) still pass,
 # since the firewall keeps state for those. DNS and NTP to the firewall pass on the floating rules, DHCP on
-# the automatic rules, and the internet on the default allow below. v4 only; the v6 blocks come in a later PR.
+# the automatic rules, and the internet on the default allow below. Every block is v4 + v6 (`inet46`; see
+# filter-devices.tf for how OPNsense expands it).
 
 # The firewall's GUI/SSH. Its own rule: `(self)` includes the firewall's WAN addresses, which no net block covers.
 module "infra_block_to_fw_admin" {
@@ -14,7 +15,7 @@ module "infra_block_to_fw_admin" {
   description = "Block InfraServers to the firewall GUI/SSH"
   interfaces  = [local.interface.infra]
   categories  = [opnsense_firewall_category.infra.id]
-  ip_protocol = "inet"
+  ip_protocol = "inet46"
   protocol    = "TCP"
   src = {
     net = local.interface.infra
@@ -33,7 +34,7 @@ module "infra_block_to_devices" {
   description = "Block InfraServers to Devices"
   interfaces  = [local.interface.infra]
   categories  = [opnsense_firewall_category.infra.id]
-  ip_protocol = "inet"
+  ip_protocol = "inet46"
   protocol    = "any"
   src = {
     net = local.interface.infra
@@ -51,7 +52,7 @@ module "infra_block_to_mgmt" {
   description = "Block InfraServers to MANAGEMENT"
   interfaces  = [local.interface.infra]
   categories  = [opnsense_firewall_category.infra.id]
-  ip_protocol = "inet"
+  ip_protocol = "inet46"
   protocol    = "any"
   src = {
     net = local.interface.infra
@@ -69,7 +70,7 @@ module "infra_block_to_packer" {
   description = "Block InfraServers to CloudServers52"
   interfaces  = [local.interface.infra]
   categories  = [opnsense_firewall_category.infra.id]
-  ip_protocol = "inet"
+  ip_protocol = "inet46"
   protocol    = "any"
   src = {
     net = local.interface.infra

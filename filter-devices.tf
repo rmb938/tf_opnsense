@@ -3,8 +3,16 @@
 # B22 (inter-VLAN default deny): what Devices may reach in the other VLANs and on the firewall itself.
 # The exceptions first, then logged blocks that make them the only way from Devices into InfraServers,
 # MANAGEMENT, CloudServers52 and the firewall's GUI/SSH. Everything else (the internet, DHCP and DNS to the
-# firewall) still reaches the default allow or the automatic/floating rules. v4 only: Devices have no stable
-# v6 addresses, so v6 host allows wait until they do, and the v6 blocks come in a later PR.
+# firewall) still reaches the default allow or the automatic/floating rules.
+#
+# The blocks are v4 + v6 (`inet46`), the exceptions v4 only: hosts here and on InfraServers have no stable v6
+# addresses (RA only), so v6 host allows wait until they do, and until then Devices reach the other VLANs
+# over v4 only. No AAAA records exist, so nothing uses v6 there today; an AAAA added later needs its v6
+# exception first. `inet46` makes OPNsense write one v4 and one v6 pf rule, and an interface net then
+# matches that interface's v6 prefix from RA, whatever it becomes. OPNsense also adds `fe80::/10` to an
+# interface net on the v6 copy, so these blocks catch the firewall's link-local address too; DNS and NTP
+# (floating) and ND, RA and DHCPv6 (automatic rules) match before them, so only other traffic to it is
+# refused. The v6 blocks sit above "Allow IPv6 to local nets", so inter-VLAN v6 is decided here.
 
 # The admin desktop reaches everything: every VLAN (SSH to VMs, TrueNAS UI, IPMI on MANAGEMENT, Packer
 # build VMs on CloudServers52 over SSH) and the firewall's GUI/SSH. First, so no later Devices rule can lock
@@ -199,7 +207,7 @@ module "devices_block_to_infra" {
   description = "Block Devices to InfraServers"
   interfaces  = [local.interface.devices]
   categories  = [opnsense_firewall_category.devices.id]
-  ip_protocol = "inet"
+  ip_protocol = "inet46"
   protocol    = "any"
   src = {
     net = local.interface.devices
@@ -222,7 +230,7 @@ module "devices_block_to_mgmt" {
   description = "Block Devices to MANAGEMENT"
   interfaces  = [local.interface.devices]
   categories  = [opnsense_firewall_category.devices.id]
-  ip_protocol = "inet"
+  ip_protocol = "inet46"
   protocol    = "any"
   src = {
     net = local.interface.devices
@@ -245,7 +253,7 @@ module "devices_block_to_packer" {
   description = "Block Devices to CloudServers52"
   interfaces  = [local.interface.devices]
   categories  = [opnsense_firewall_category.devices.id]
-  ip_protocol = "inet"
+  ip_protocol = "inet46"
   protocol    = "any"
   src = {
     net = local.interface.devices
@@ -270,7 +278,7 @@ module "devices_block_to_fw_admin" {
   description = "Block Devices to the firewall GUI/SSH"
   interfaces  = [local.interface.devices]
   categories  = [opnsense_firewall_category.devices.id]
-  ip_protocol = "inet"
+  ip_protocol = "inet46"
   protocol    = "TCP"
   src = {
     net = local.interface.devices

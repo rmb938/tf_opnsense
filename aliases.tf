@@ -24,3 +24,41 @@ import {
   to = opnsense_firewall_alias.local_ipv6
   id = "196584c2-07d7-4f88-b14b-3e4ff5cb86cc"
 }
+
+# B22 (inter-VLAN default deny) aliases. Alias names allow only letters, digits and underscores, so the
+# desktop's hostname magic-pie is `magic_pie`.
+
+# The admin desktop (static DHCP lease on Devices). It may reach every VLAN and the firewall's GUI/SSH:
+# SSH to VMs, TrueNAS UI, IPMI, Packer builds over SSH to CloudServers52.
+resource "opnsense_firewall_alias" "magic_pie" {
+  name        = "magic_pie"
+  type        = "host"
+  description = "magic-pie, the admin desktop (static lease)"
+  content     = ["192.168.26.195"]
+}
+
+# The living room desktop (DHCP reservation on Devices). The only Devices host allowed SMB to TrueNAS
+# (Windows uploads), and the second way into the firewall GUI/SSH when the internet, and so Tailscale, is down.
+resource "opnsense_firewall_alias" "living_room_desktop" {
+  name        = "LivingRoomDesktop"
+  type        = "host"
+  description = "Living room desktop (DHCP reservation)"
+  content     = ["192.168.26.102"]
+}
+
+# A rule's port field takes one port, range or alias, so port lists are aliases.
+# The firewall's own admin services: SSH, GUI over HTTP (redirects to HTTPS) and HTTPS.
+resource "opnsense_firewall_alias" "fw_admin_ports" {
+  name        = "fw_admin_ports"
+  type        = "port"
+  description = "Firewall GUI/SSH ports"
+  content     = ["22", "80", "443"]
+}
+
+# HTTP and HTTPS, for the HAProxy t1 VIP.
+resource "opnsense_firewall_alias" "web_ports" {
+  name        = "web_ports"
+  type        = "port"
+  description = "HTTP and HTTPS"
+  content     = ["80", "443"]
+}

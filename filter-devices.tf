@@ -1,5 +1,141 @@
 # Devices (lan)
 
+# B22 (inter-VLAN default deny): what Devices may reach in the other VLANs and on the firewall itself.
+# Sequences 301–310 sit above the anti-lockout pair and the default allow. The allows come first; the
+# blocks that make them the only way in (Devices → InfraServers, MANAGEMENT, CloudServers52 and the
+# firewall's GUI/SSH) follow in a later PR at 306–308 and 310. Until then these allows change nothing,
+# since the default allow below already passes the same traffic. v4 only: Devices have no stable v6
+# addresses, so v6 host allows wait until they do.
+
+# The admin desktop reaches everything: every VLAN (SSH to VMs, TrueNAS UI, IPMI on MANAGEMENT, Packer
+# build VMs on CloudServers52 over SSH) and the firewall's GUI/SSH. First, so no later Devices rule can lock
+# it out.
+resource "opnsense_firewall_filter" "devices_magic_pie_to_any" {
+  description = "magic-pie (admin desktop) to anything"
+  sequence    = 301
+  categories  = [opnsense_firewall_category.devices.id]
+
+  interface = {
+    interface = [local.interface.devices]
+  }
+
+  filter = {
+    action      = "pass"
+    direction   = "in"
+    ip_protocol = "inet"
+    protocol    = "any"
+    source = {
+      net = opnsense_firewall_alias.magic_pie.name
+    }
+    log = false
+  }
+}
+
+# Apps via the HAProxy t1 VIP on InfraServers.
+resource "opnsense_firewall_filter" "devices_to_haproxy_t1" {
+  description = "Devices to the HAProxy t1 VIP (HTTP/HTTPS)"
+  sequence    = 303
+  categories  = [opnsense_firewall_category.devices.id]
+
+  interface = {
+    interface = [local.interface.devices]
+  }
+
+  filter = {
+    action      = "pass"
+    direction   = "in"
+    ip_protocol = "inet"
+    protocol    = "TCP"
+    source = {
+      net = local.interface.devices
+    }
+    destination = {
+      net  = "192.168.23.46"
+      port = opnsense_firewall_alias.web_ports.name
+    }
+    log = false
+  }
+}
+
+# Plex on TrueNAS.
+resource "opnsense_firewall_filter" "devices_to_plex" {
+  description = "Devices to Plex on TrueNAS"
+  sequence    = 304
+  categories  = [opnsense_firewall_category.devices.id]
+
+  interface = {
+    interface = [local.interface.devices]
+  }
+
+  filter = {
+    action      = "pass"
+    direction   = "in"
+    ip_protocol = "inet"
+    protocol    = "TCP"
+    source = {
+      net = local.interface.devices
+    }
+    destination = {
+      net  = "192.168.23.40"
+      port = "32400"
+    }
+    log = false
+  }
+}
+
+# SMB to TrueNAS, only from the living room desktop (Windows uploads).
+resource "opnsense_firewall_filter" "devices_living_room_desktop_to_truenas_smb" {
+  description = "LivingRoomDesktop to TrueNAS SMB"
+  sequence    = 305
+  categories  = [opnsense_firewall_category.devices.id]
+
+  interface = {
+    interface = [local.interface.devices]
+  }
+
+  filter = {
+    action      = "pass"
+    direction   = "in"
+    ip_protocol = "inet"
+    protocol    = "TCP"
+    source = {
+      net = opnsense_firewall_alias.living_room_desktop.name
+    }
+    destination = {
+      net  = "192.168.23.40"
+      port = "445"
+    }
+    log = false
+  }
+}
+
+# The firewall's GUI/SSH from the living room desktop: with magic-pie (rule 301) the way in when the
+# internet, and so Tailscale, is down. Not from every Devices host, since the GUI has no 2FA yet.
+resource "opnsense_firewall_filter" "devices_living_room_desktop_to_fw_admin" {
+  description = "LivingRoomDesktop to the firewall GUI/SSH"
+  sequence    = 309
+  categories  = [opnsense_firewall_category.devices.id]
+
+  interface = {
+    interface = [local.interface.devices]
+  }
+
+  filter = {
+    action      = "pass"
+    direction   = "in"
+    ip_protocol = "inet"
+    protocol    = "TCP"
+    source = {
+      net = opnsense_firewall_alias.living_room_desktop.name
+    }
+    destination = {
+      net  = "(self)"
+      port = opnsense_firewall_alias.fw_admin_ports.name
+    }
+    log = false
+  }
+}
+
 # Copies of the automatic anti-lockout rule, as on MANAGEMENT.
 resource "opnsense_firewall_filter" "devices_anti_lockout_https" {
   description = "Anti-Lockout Rule"

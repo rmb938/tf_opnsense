@@ -50,6 +50,26 @@ import {
   id = "97308dc4-fdc8-4dcb-8d1d-66a9b7f6e6ac"
 }
 
+# Lets every internal network reach the firewall's NTP server (ansible-bootstrap-role's ntp_servers is
+# 192.168.20.254, on MANAGEMENT). Floating, like DNS, so it passes before the per-interface net blocks
+# (InfraServers → MANAGEMENT, CloudServers52 → rfc1918) that would otherwise reject it. No NTP redirect
+# (user, 2026-12-26): it would break NTS clients (chrony's default since Ubuntu 25.10) for little gain.
+module "floating_pass_ntp_to_self" {
+  source = "./modules/rule"
+  tier   = "exception"
+  index  = 2
+
+  description = "Allow NTP to firewall for All"
+  interfaces  = local.internal_interfaces
+  categories  = local.internal_categories
+  ip_protocol = "inet46"
+  protocol    = "UDP"
+  dst = {
+    net  = "(self)"
+    port = "ntp"
+  }
+}
+
 # DNS is forced to the firewall's resolver: two Destination NAT rules on the internal interfaces
 # (nat-internal.tf) redirect IPv4 :53 to 127.0.0.1 and IPv6 :53 to the firewall's InfraServers address, and
 # these two block whatever isn't redirected: plain

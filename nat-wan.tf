@@ -1,6 +1,13 @@
-# Firewall → NAT → Destination NAT on WAN: inbound IPv4 port forwards. See nat-internal.tf for the
-# provider gaps (`ip_protocol`, no `categories`). Each forward also gets an automatic pass rule.
+# Firewall → NAT → Destination NAT on WAN and WAN_2: inbound IPv4 port forwards. See nat-internal.tf for
+# the provider gaps (`ip_protocol`, no `categories`). Each forward also gets an automatic pass rule.
 # They log, so the filter log shows who connects from the internet.
+#
+# Both WANs are in one forward's interface list rather than in a copy per WAN: OPNsense splits a
+# multi-interface rule into one rdr + one pass rule per interface (core Rule.php reader()), and each pass
+# rule gets that interface's own `reply-to` (FilterRule.php convertReplyTo()), so replies to a connection
+# that came in on WAN_2 go back out WAN_2. That holds only for the "Register rule" pass option (the provider
+# doesn't expose it; check the forward's "Filter rule association" in the GUI); with "Pass" (`rdr pass`)
+# there is no filter rule and so no reply-to.
 
 # Plex remote access, to Plex on TrueNAS (InfraServers).
 resource "opnsense_firewall_nat_port_forward" "wan_plex" {
@@ -8,7 +15,7 @@ resource "opnsense_firewall_nat_port_forward" "wan_plex" {
   sequence    = 300
   # categories = [opnsense_firewall_category.wan.id]
 
-  interface   = [local.interface.wan]
+  interface   = [local.interface.wan, local.interface.wan2]
   ip_protocol = "inet"
   protocol    = "tcp"
 
@@ -36,7 +43,7 @@ resource "opnsense_firewall_nat_port_forward" "wan_torrent" {
   sequence    = 301
   # categories = [opnsense_firewall_category.wan.id]
 
-  interface   = [local.interface.wan]
+  interface   = [local.interface.wan, local.interface.wan2]
   ip_protocol = "inet"
   protocol    = "tcp"
 

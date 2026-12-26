@@ -8,7 +8,7 @@ resource "opnsense_firewall_filter" "tailscale_allow_ipv4" {
   categories  = [local.category.tailscale]
 
   interface = {
-    interface = ["opt5"]
+    interface = [local.interface.tailscale]
   }
 
   filter = {
@@ -17,7 +17,7 @@ resource "opnsense_firewall_filter" "tailscale_allow_ipv4" {
     ip_protocol = "inet"
     protocol    = "any"
     source = {
-      net = "opt5"
+      net = local.interface.tailscale
     }
     log = false
   }
@@ -35,7 +35,7 @@ resource "opnsense_firewall_filter" "tailscale_allow_ipv6" {
   categories  = [local.category.tailscale]
 
   interface = {
-    interface = ["opt5"]
+    interface = [local.interface.tailscale]
   }
 
   filter = {
@@ -44,7 +44,7 @@ resource "opnsense_firewall_filter" "tailscale_allow_ipv6" {
     ip_protocol = "inet6"
     protocol    = "any"
     source = {
-      net = "opt5"
+      net = local.interface.tailscale
     }
     log = false
   }

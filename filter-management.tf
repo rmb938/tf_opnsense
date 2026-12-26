@@ -7,7 +7,7 @@ resource "opnsense_firewall_filter" "mgmt_allow_ipv4" {
   categories  = [local.category.mgmt]
 
   interface = {
-    interface = ["opt1"]
+    interface = [local.interface.mgmt]
   }
 
   filter = {
@@ -16,7 +16,7 @@ resource "opnsense_firewall_filter" "mgmt_allow_ipv4" {
     ip_protocol = "inet"
     protocol    = "any"
     source = {
-      net = "opt1"
+      net = local.interface.mgmt
     }
     log = true
   }
@@ -33,7 +33,7 @@ resource "opnsense_firewall_filter" "mgmt_allow_ipv6" {
   categories  = [local.category.mgmt]
 
   interface = {
-    interface = ["opt1"]
+    interface = [local.interface.mgmt]
   }
 
   filter = {
@@ -42,7 +42,7 @@ resource "opnsense_firewall_filter" "mgmt_allow_ipv6" {
     ip_protocol = "inet6"
     protocol    = "any"
     source = {
-      net = "opt1"
+      net = local.interface.mgmt
     }
     log = true
   }
@@ -61,7 +61,7 @@ resource "opnsense_firewall_filter" "mgmt_anti_lockout_https" {
   categories  = [local.category.mgmt]
 
   interface = {
-    interface = ["opt1"]
+    interface = [local.interface.mgmt]
   }
 
   filter = {
@@ -88,7 +88,7 @@ resource "opnsense_firewall_filter" "mgmt_anti_lockout_http" {
   categories  = [local.category.mgmt]
 
   interface = {
-    interface = ["opt1"]
+    interface = [local.interface.mgmt]
   }
 
   filter = {

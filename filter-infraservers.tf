@@ -7,7 +7,7 @@ resource "opnsense_firewall_filter" "infra_allow_ipv6" {
   categories  = [local.category.infra]
 
   interface = {
-    interface = ["opt2"]
+    interface = [local.interface.infra]
   }
 
   filter = {
@@ -16,7 +16,7 @@ resource "opnsense_firewall_filter" "infra_allow_ipv6" {
     ip_protocol = "inet6"
     protocol    = "any"
     source = {
-      net = "opt2"
+      net = local.interface.infra
     }
     log = true
   }
@@ -33,7 +33,7 @@ resource "opnsense_firewall_filter" "infra_allow_ipv4" {
   categories  = [local.category.infra]
 
   interface = {
-    interface = ["opt2"]
+    interface = [local.interface.infra]
   }
 
   filter = {
@@ -42,7 +42,7 @@ resource "opnsense_firewall_filter" "infra_allow_ipv4" {
     ip_protocol = "inet"
     protocol    = "any"
     source = {
-      net = "opt2"
+      net = local.interface.infra
     }
     log = true
   }

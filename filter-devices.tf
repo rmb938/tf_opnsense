@@ -7,7 +7,7 @@ resource "opnsense_firewall_filter" "devices_anti_lockout_https" {
   categories  = [local.category.devices]
 
   interface = {
-    interface = ["lan"]
+    interface = [local.interface.devices]
   }
 
   filter = {
@@ -34,7 +34,7 @@ resource "opnsense_firewall_filter" "devices_anti_lockout_http" {
   categories  = [local.category.devices]
 
   interface = {
-    interface = ["lan"]
+    interface = [local.interface.devices]
   }
 
   filter = {
@@ -62,7 +62,7 @@ resource "opnsense_firewall_filter" "devices_allow_ipv4" {
   categories  = [local.category.devices]
 
   interface = {
-    interface = ["lan"]
+    interface = [local.interface.devices]
   }
 
   filter = {
@@ -71,7 +71,7 @@ resource "opnsense_firewall_filter" "devices_allow_ipv4" {
     ip_protocol = "inet"
     protocol    = "any"
     source = {
-      net = "lan"
+      net = local.interface.devices
     }
     log = true
   }
@@ -92,7 +92,7 @@ resource "opnsense_firewall_filter" "devices_ipv6_to_local_nets" {
   categories  = [local.category.devices]
 
   interface = {
-    interface = ["lan"]
+    interface = [local.interface.devices]
   }
 
   filter = {
@@ -101,7 +101,7 @@ resource "opnsense_firewall_filter" "devices_ipv6_to_local_nets" {
     ip_protocol = "inet6"
     protocol    = "any"
     source = {
-      net = "lan"
+      net = local.interface.devices
     }
     destination = {
       net = opnsense_firewall_alias.local_ipv6.name
@@ -124,7 +124,7 @@ resource "opnsense_firewall_filter" "devices_ipv6_out_xfinity_first" {
   categories  = [local.category.devices]
 
   interface = {
-    interface = ["lan"]
+    interface = [local.interface.devices]
   }
 
   filter = {
@@ -133,7 +133,7 @@ resource "opnsense_firewall_filter" "devices_ipv6_out_xfinity_first" {
     ip_protocol = "inet6"
     protocol    = "any"
     source = {
-      net = "lan"
+      net = local.interface.devices
     }
     log = true
   }

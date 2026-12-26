@@ -7,7 +7,7 @@ resource "opnsense_firewall_filter" "packer_allow_ipv6" {
   categories  = [local.category.packer]
 
   interface = {
-    interface = ["opt3"]
+    interface = [local.interface.packer]
   }
 
   filter = {
@@ -16,7 +16,7 @@ resource "opnsense_firewall_filter" "packer_allow_ipv6" {
     ip_protocol = "inet6"
     protocol    = "any"
     source = {
-      net = "opt3"
+      net = local.interface.packer
     }
     log = true
   }
@@ -33,7 +33,7 @@ resource "opnsense_firewall_filter" "packer_allow_ipv4" {
   categories  = [local.category.packer]
 
   interface = {
-    interface = ["opt3"]
+    interface = [local.interface.packer]
   }
 
   filter = {
@@ -42,7 +42,7 @@ resource "opnsense_firewall_filter" "packer_allow_ipv4" {
     ip_protocol = "inet"
     protocol    = "any"
     source = {
-      net = "opt3"
+      net = local.interface.packer
     }
     log = true
   }

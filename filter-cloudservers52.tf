@@ -2,10 +2,9 @@
 
 # Default allow out, v4 + v6 (build VMs fetch packages). v6 via the default gateway (HE), on purpose.
 module "packer_allow_ipv4" {
-  source            = "./modules/rule"
-  tier              = "default"
-  index             = 0
-  sequence_override = 301
+  source = "./modules/rule"
+  tier   = "default"
+  index  = 0
 
   description = "Default allow LAN to any rule"
   interfaces  = [local.interface.packer]
@@ -28,10 +27,9 @@ import {
 }
 
 module "packer_allow_ipv6" {
-  source            = "./modules/rule"
-  tier              = "default"
-  index             = 1
-  sequence_override = 251
+  source = "./modules/rule"
+  tier   = "default"
+  index  = 1
 
   description = "Default allow LAN IPv6 to any rule"
   interfaces  = [local.interface.packer]

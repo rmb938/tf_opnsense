@@ -58,10 +58,9 @@ import {
 
 # Default allow out, v4 + v6.
 module "mgmt_allow_ipv4" {
-  source            = "./modules/rule"
-  tier              = "default"
-  index             = 0
-  sequence_override = 1
+  source = "./modules/rule"
+  tier   = "default"
+  index  = 0
 
   description = "Default allow LAN to any rule"
   interfaces  = [local.interface.mgmt]
@@ -84,10 +83,9 @@ import {
 }
 
 module "mgmt_allow_ipv6" {
-  source            = "./modules/rule"
-  tier              = "default"
-  index             = 1
-  sequence_override = 51
+  source = "./modules/rule"
+  tier   = "default"
+  index  = 1
 
   description = "Default allow LAN IPv6 to any rule"
   interfaces  = [local.interface.mgmt]

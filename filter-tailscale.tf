@@ -2,10 +2,9 @@
 
 # Disabled: kept as they were at import. Whether to delete them is a later PR.
 module "tailscale_allow_ipv4" {
-  source            = "./modules/rule"
-  tier              = "default"
-  index             = 0
-  sequence_override = 451
+  source = "./modules/rule"
+  tier   = "default"
+  index  = 0
 
   enabled     = false
   description = "Default allow LAN to any rule"
@@ -29,10 +28,9 @@ import {
 }
 
 module "tailscale_allow_ipv6" {
-  source            = "./modules/rule"
-  tier              = "default"
-  index             = 1
-  sequence_override = 501
+  source = "./modules/rule"
+  tier   = "default"
+  index  = 1
 
   enabled     = false
   description = "Default allow LAN IPv6 to any rule"

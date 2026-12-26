@@ -57,10 +57,9 @@ import {
 # these two block whatever isn't redirected: plain
 # DNS (:53) and DNS over TLS (:853) to any host but this firewall.
 module "floating_block_dns_not_self" {
-  source            = "./modules/rule"
-  tier              = "block"
-  index             = 0
-  sequence_override = 338
+  source = "./modules/rule"
+  tier   = "block"
+  index  = 0
 
   description = "Block Devices DNS not this firewall"
   interfaces  = local.internal_interfaces
@@ -85,10 +84,9 @@ import {
 }
 
 module "floating_block_dot_not_self" {
-  source            = "./modules/rule"
-  tier              = "block"
-  index             = 1
-  sequence_override = 338
+  source = "./modules/rule"
+  tier   = "block"
+  index  = 1
 
   description = "Block Devices DNS over TLS not this firewall"
   interfaces  = local.internal_interfaces

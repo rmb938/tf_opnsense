@@ -27,7 +27,9 @@ with any extra args. For other commands (`state`, `import`, ...), load the key i
 ```bash
 eval "$(./login.sh)"
 ```
-Set `OPNSENSE_OP_ITEM=op://<vault>/<item>` to use another 1Password item (fields `key` and `secret`).
+The default item is `pfsense.rmb938.me - terraform api key` in vault `Private`, referenced by ID. Set
+`OPNSENSE_OP_ITEM=op://<vault>/<item>` to use another API Credential item: the key goes in "key name"
+(`username`) and the secret in `credential`.
 
 ## API user
 
@@ -40,8 +42,8 @@ A dedicated OPNsense user just for Terraform, not the admin account (System → 
   - `Firewall: NAT: Destination NAT` (`api/firewall/d_nat/*`)
   - `Firewall: NAT: NPTv6` (`api/firewall/npt/*`)
 - API key: in the user's API keys section, `+`. OPNsense offers the key file (`key=` / `secret=`) for
-  download once and doesn't keep the secret. Copy both values into a 1Password API Credential item with fields
-  `key` and `secret`, then delete the downloaded file.
+  download once and doesn't keep the secret. Copy both values into a 1Password API Credential item (key → "key
+  name", secret → "credential", plus the OPNsense hostname), then delete the downloaded file.
 
 If a plan fails with a 403, the provider needs a privilege missing from this list. Add only that one and
 note it here.

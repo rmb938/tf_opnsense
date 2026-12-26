@@ -8,6 +8,14 @@
 # Order: floating rules first, then per-interface rules, each by `sequence` (it only orders rules within the
 # same group, so the numbers don't need to be unique). Every attribute left out is the provider default.
 #
+# Rule order within a group (first match wins), always in three layers:
+#   1. specific pass rules: the exceptions (a host, a port, the firewall's GUI from one machine);
+#   2. block rules;
+#   3. broad pass rules: the default allows that let the rest out to the internet.
+# Never put an exception below a block, even one that looks unrelated: `(self)` also covers the firewall's
+# addresses in every other VLAN, so a net block (e.g. Devices → MANAGEMENT) catches a GUI allow to
+# 192.168.20.254 first (B22b, #11).
+#
 # Logging: block rules log (the DNS/DoT blocks show who tries to bypass the firewall's resolver); pass rules
 # don't, since logging every allowed connection only fills the filter log.
 # The `import {}` blocks next to each rule record its UUID from the import (2026-12-26).

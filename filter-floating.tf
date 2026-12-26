@@ -2,114 +2,114 @@
 
 # All IPv4 ping and other ICMP passes on every interface, before any interface rule. Kept on purpose (user,
 # 2026-12-25), so firewall checks use TCP, not ping.
-resource "opnsense_firewall_filter" "floating_ipv4_icmp" {
+module "floating_ipv4_icmp" {
+  source            = "./modules/rule"
+  tier              = "exception"
+  index             = 0
+  sequence_override = 111
+
   description = "IPv4 ICMP"
-  sequence    = 111
+  interfaces  = []
+  ip_protocol = "inet"
+  protocol    = "ICMP"
+}
 
-  interface = {
-    interface = []
-  }
-
-  filter = {
-    action      = "pass"
-    direction   = "in"
-    ip_protocol = "inet"
-    protocol    = "ICMP"
-    log         = false
-  }
+moved {
+  from = opnsense_firewall_filter.floating_ipv4_icmp
+  to   = module.floating_ipv4_icmp.opnsense_firewall_filter.this
 }
 
 import {
-  to = opnsense_firewall_filter.floating_ipv4_icmp
+  to = module.floating_ipv4_icmp.opnsense_firewall_filter.this
   id = "71e6d6c3-1c85-4313-a144-bb8eade291ab"
+}
+
+# Lets every internal network reach the firewall's own resolver on :53 (where the DNS redirect sends it).
+module "floating_pass_dns_to_self" {
+  source            = "./modules/rule"
+  tier              = "exception"
+  index             = 1
+  sequence_override = 601
+
+  description = "Allow DNS to firewall for All"
+  interfaces  = local.internal_interfaces
+  categories  = local.internal_categories
+  ip_protocol = "inet46"
+  protocol    = "TCP/UDP"
+  dst = {
+    net  = "(self)"
+    port = "domain"
+  }
+}
+
+moved {
+  from = opnsense_firewall_filter.floating_pass_dns_to_self
+  to   = module.floating_pass_dns_to_self.opnsense_firewall_filter.this
+}
+
+import {
+  to = module.floating_pass_dns_to_self.opnsense_firewall_filter.this
+  id = "97308dc4-fdc8-4dcb-8d1d-66a9b7f6e6ac"
 }
 
 # DNS is forced to the firewall's resolver: two Destination NAT rules on the internal interfaces
 # (nat-internal.tf) redirect IPv4 :53 to 127.0.0.1 and IPv6 :53 to the firewall's InfraServers address, and
 # these two block whatever isn't redirected: plain
 # DNS (:53) and DNS over TLS (:853) to any host but this firewall.
-resource "opnsense_firewall_filter" "floating_block_dns_not_self" {
+module "floating_block_dns_not_self" {
+  source            = "./modules/rule"
+  tier              = "block"
+  index             = 0
+  sequence_override = 338
+
   description = "Block Devices DNS not this firewall"
-  sequence    = 338
+  interfaces  = local.internal_interfaces
   categories  = local.internal_categories
-
-  interface = {
-    interface = local.internal_interfaces
-  }
-
-  filter = {
-    action      = "block"
-    direction   = "in"
-    ip_protocol = "inet46"
-    protocol    = "TCP/UDP"
-    destination = {
-      net    = "(self)"
-      invert = true
-      port   = "domain"
-    }
-    log = true
+  ip_protocol = "inet46"
+  protocol    = "TCP/UDP"
+  dst = {
+    net    = "(self)"
+    invert = true
+    port   = "domain"
   }
 }
 
+moved {
+  from = opnsense_firewall_filter.floating_block_dns_not_self
+  to   = module.floating_block_dns_not_self.opnsense_firewall_filter.this
+}
+
 import {
-  to = opnsense_firewall_filter.floating_block_dns_not_self
+  to = module.floating_block_dns_not_self.opnsense_firewall_filter.this
   id = "27ee2b35-71e7-4bd5-b4e9-d90577fe34b1"
 }
 
-resource "opnsense_firewall_filter" "floating_block_dot_not_self" {
+module "floating_block_dot_not_self" {
+  source            = "./modules/rule"
+  tier              = "block"
+  index             = 1
+  sequence_override = 338
+
   description = "Block Devices DNS over TLS not this firewall"
-  sequence    = 338
+  interfaces  = local.internal_interfaces
   categories  = local.internal_categories
-
-  interface = {
-    interface = local.internal_interfaces
-  }
-
-  filter = {
-    action      = "block"
-    direction   = "in"
-    ip_protocol = "inet46"
-    protocol    = "TCP/UDP"
-    destination = {
-      net    = "(self)"
-      invert = true
-      # OPNsense stores this as its service name `domain-s`, but the provider's port regex doesn't allow a
-      # hyphen in names, so it's the number (DNS over TLS, RFC 7858).
-      port = "853"
-    }
-    log = true
+  ip_protocol = "inet46"
+  protocol    = "TCP/UDP"
+  dst = {
+    net    = "(self)"
+    invert = true
+    # OPNsense stores this as its service name `domain-s`, but the provider's port regex doesn't allow a
+    # hyphen in names, so it's the number (DNS over TLS, RFC 7858).
+    port = "853"
   }
 }
 
+moved {
+  from = opnsense_firewall_filter.floating_block_dot_not_self
+  to   = module.floating_block_dot_not_self.opnsense_firewall_filter.this
+}
+
 import {
-  to = opnsense_firewall_filter.floating_block_dot_not_self
+  to = module.floating_block_dot_not_self.opnsense_firewall_filter.this
   id = "f2c8feef-43b4-4bdb-b2e6-116bda39acde"
-}
-
-# Lets every internal network reach the firewall's own resolver on :53 (where the DNS redirect sends it).
-resource "opnsense_firewall_filter" "floating_pass_dns_to_self" {
-  description = "Allow DNS to firewall for All"
-  sequence    = 601
-  categories  = local.internal_categories
-
-  interface = {
-    interface = local.internal_interfaces
-  }
-
-  filter = {
-    action      = "pass"
-    direction   = "in"
-    ip_protocol = "inet46"
-    protocol    = "TCP/UDP"
-    destination = {
-      net  = "(self)"
-      port = "domain"
-    }
-    log = false
-  }
-}
-
-import {
-  to = opnsense_firewall_filter.floating_pass_dns_to_self
-  id = "97308dc4-fdc8-4dcb-8d1d-66a9b7f6e6ac"
 }

@@ -4,7 +4,7 @@
 resource "opnsense_firewall_filter" "packer_allow_ipv6" {
   description = "Default allow LAN IPv6 to any rule"
   sequence    = 251
-  categories  = [local.category.packer]
+  categories  = [opnsense_firewall_category.packer.id]
 
   interface = {
     interface = [local.interface.packer]
@@ -30,7 +30,7 @@ import {
 resource "opnsense_firewall_filter" "packer_allow_ipv4" {
   description = "Default allow LAN to any rule"
   sequence    = 301
-  categories  = [local.category.packer]
+  categories  = [opnsense_firewall_category.packer.id]
 
   interface = {
     interface = [local.interface.packer]

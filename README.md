@@ -39,6 +39,7 @@ A dedicated OPNsense user just for Terraform, not the admin account (System → 
   paths the provider calls:
   - `Firewall: Rules` (`api/firewall/filter/*`)
   - `Firewall: Alias: Edit` (`api/firewall/alias/*`)
+  - `Firewall: Categories` (`api/firewall/category/*`)
   - `Firewall: NAT: Destination NAT` (`api/firewall/d_nat/*`)
   - `Firewall: NAT: NPTv6` (`api/firewall/npt/*`)
 - API key: in the user's API keys section, `+`. OPNsense offers the key file (`key=` / `secret=`) for

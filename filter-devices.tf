@@ -4,7 +4,7 @@
 resource "opnsense_firewall_filter" "devices_anti_lockout_https" {
   description = "Anti-Lockout Rule"
   sequence    = 313
-  categories  = [local.category.devices]
+  categories  = [opnsense_firewall_category.devices.id]
 
   interface = {
     interface = [local.interface.devices]
@@ -31,7 +31,7 @@ import {
 resource "opnsense_firewall_filter" "devices_anti_lockout_http" {
   description = "Anti-Lockout Rule"
   sequence    = 326
-  categories  = [local.category.devices]
+  categories  = [opnsense_firewall_category.devices.id]
 
   interface = {
     interface = [local.interface.devices]
@@ -59,7 +59,7 @@ import {
 resource "opnsense_firewall_filter" "devices_allow_ipv4" {
   description = "Default allow LAN to any rule"
   sequence    = 351
-  categories  = [local.category.devices]
+  categories  = [opnsense_firewall_category.devices.id]
 
   interface = {
     interface = [local.interface.devices]
@@ -89,7 +89,7 @@ import {
 resource "opnsense_firewall_filter" "devices_ipv6_to_local_nets" {
   description = "Allow IPv6 to local nets"
   sequence    = 401
-  categories  = [local.category.devices]
+  categories  = [opnsense_firewall_category.devices.id]
 
   interface = {
     interface = [local.interface.devices]
@@ -121,7 +121,7 @@ import {
 resource "opnsense_firewall_filter" "devices_ipv6_out_xfinity_first" {
   description = "Allow IPv6 out (Xfinity first, HE fallback)"
   sequence    = 402
-  categories  = [local.category.devices]
+  categories  = [opnsense_firewall_category.devices.id]
 
   interface = {
     interface = [local.interface.devices]

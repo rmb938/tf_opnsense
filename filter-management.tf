@@ -4,7 +4,7 @@
 resource "opnsense_firewall_filter" "mgmt_allow_ipv4" {
   description = "Default allow LAN to any rule"
   sequence    = 1
-  categories  = [local.category.mgmt]
+  categories  = [opnsense_firewall_category.mgmt.id]
 
   interface = {
     interface = [local.interface.mgmt]
@@ -30,7 +30,7 @@ import {
 resource "opnsense_firewall_filter" "mgmt_allow_ipv6" {
   description = "Default allow LAN IPv6 to any rule"
   sequence    = 51
-  categories  = [local.category.mgmt]
+  categories  = [opnsense_firewall_category.mgmt.id]
 
   interface = {
     interface = [local.interface.mgmt]
@@ -58,7 +58,7 @@ import {
 resource "opnsense_firewall_filter" "mgmt_anti_lockout_https" {
   description = "Anti-Lockout Rule"
   sequence    = 101
-  categories  = [local.category.mgmt]
+  categories  = [opnsense_firewall_category.mgmt.id]
 
   interface = {
     interface = [local.interface.mgmt]
@@ -85,7 +85,7 @@ import {
 resource "opnsense_firewall_filter" "mgmt_anti_lockout_http" {
   description = "Anti-Lockout Rule"
   sequence    = 126
-  categories  = [local.category.mgmt]
+  categories  = [opnsense_firewall_category.mgmt.id]
 
   interface = {
     interface = [local.interface.mgmt]

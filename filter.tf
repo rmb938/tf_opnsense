@@ -9,17 +9,8 @@
 # same group, so the numbers don't need to be unique). Every attribute left out is the provider default.
 # The `import {}` blocks next to each rule record its UUID from the import (2026-12-26).
 
-# Firewall → Categories, by UUID (the categories themselves aren't managed here yet). They only group rules
-# in the GUI; they don't change what a rule matches.
+# Each rule's `categories` point at categories.tf (GUI grouping only).
 locals {
-  category = {
-    mgmt      = "e365e452-ab28-4ea1-81ea-1b94063ef7c7"
-    infra     = "caf39ea9-7cdc-466f-a377-3f8cea915e6a"
-    devices   = "29fd48a6-3bc7-4b87-bccb-2acc1068c994"
-    packer    = "0f25f469-5b32-4728-9de9-1afb9f0e7923"
-    tailscale = "6de38915-f0d9-4809-add6-c1f3e8f4356a"
-  }
-
   # OPNsense's interface IDs (Interfaces → Assignments). Use these, never the bare `optN`, so a rule can't
   # name the wrong network. As a source or destination `net`, the ID means that interface's network.
   interface = {
@@ -30,4 +21,10 @@ locals {
     tailscale = "opt5" # Tailscale
   }
   internal_interfaces = [local.interface.devices, local.interface.mgmt, local.interface.infra, local.interface.packer]
+  internal_categories = [
+    opnsense_firewall_category.devices.id,
+    opnsense_firewall_category.mgmt.id,
+    opnsense_firewall_category.infra.id,
+    opnsense_firewall_category.packer.id,
+  ]
 }

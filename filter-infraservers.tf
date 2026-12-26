@@ -4,7 +4,7 @@
 resource "opnsense_firewall_filter" "infra_allow_ipv6" {
   description = "Default allow LAN IPv6 to any rule"
   sequence    = 151
-  categories  = [local.category.infra]
+  categories  = [opnsense_firewall_category.infra.id]
 
   interface = {
     interface = [local.interface.infra]
@@ -30,7 +30,7 @@ import {
 resource "opnsense_firewall_filter" "infra_allow_ipv4" {
   description = "Default allow LAN to any rule"
   sequence    = 201
-  categories  = [local.category.infra]
+  categories  = [opnsense_firewall_category.infra.id]
 
   interface = {
     interface = [local.interface.infra]

@@ -5,7 +5,7 @@ resource "opnsense_firewall_filter" "tailscale_allow_ipv4" {
   enabled     = false
   description = "Default allow LAN to any rule"
   sequence    = 451
-  categories  = [local.category.tailscale]
+  categories  = [opnsense_firewall_category.tailscale.id]
 
   interface = {
     interface = [local.interface.tailscale]
@@ -32,7 +32,7 @@ resource "opnsense_firewall_filter" "tailscale_allow_ipv6" {
   enabled     = false
   description = "Default allow LAN IPv6 to any rule"
   sequence    = 501
-  categories  = [local.category.tailscale]
+  categories  = [opnsense_firewall_category.tailscale.id]
 
   interface = {
     interface = [local.interface.tailscale]

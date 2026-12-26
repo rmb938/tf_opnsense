@@ -30,7 +30,7 @@ import {
 resource "opnsense_firewall_filter" "floating_block_dns_not_self" {
   description = "Block Devices DNS not this firewall"
   sequence    = 338
-  categories  = [local.category.packer, local.category.devices, local.category.infra, local.category.mgmt]
+  categories  = local.internal_categories
 
   interface = {
     interface = local.internal_interfaces
@@ -58,7 +58,7 @@ import {
 resource "opnsense_firewall_filter" "floating_block_dot_not_self" {
   description = "Block Devices DNS over TLS not this firewall"
   sequence    = 338
-  categories  = [local.category.packer, local.category.devices, local.category.infra, local.category.mgmt]
+  categories  = local.internal_categories
 
   interface = {
     interface = local.internal_interfaces
@@ -89,7 +89,7 @@ import {
 resource "opnsense_firewall_filter" "floating_pass_dns_to_self" {
   description = "Allow DNS to firewall for All"
   sequence    = 601
-  categories  = [local.category.packer, local.category.devices, local.category.infra, local.category.mgmt]
+  categories  = local.internal_categories
 
   interface = {
     interface = local.internal_interfaces

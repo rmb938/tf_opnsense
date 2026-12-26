@@ -31,6 +31,35 @@ resource "opnsense_firewall_filter" "devices_magic_pie_to_any" {
   }
 }
 
+# The firewall's GUI/SSH from the living room desktop: with magic-pie (rule 301) the way in when the
+# internet, and so Tailscale, is down. Not from every Devices host, since the GUI has no 2FA yet.
+# Above the blocks, not just above 310: `(self)` includes the firewall's addresses in the other VLANs (the
+# GUI is used at 192.168.20.254 on MANAGEMENT), which the net blocks 306–308 would catch first.
+resource "opnsense_firewall_filter" "devices_living_room_desktop_to_fw_admin" {
+  description = "LivingRoomDesktop to the firewall GUI/SSH"
+  sequence    = 302
+  categories  = [opnsense_firewall_category.devices.id]
+
+  interface = {
+    interface = [local.interface.devices]
+  }
+
+  filter = {
+    action      = "pass"
+    direction   = "in"
+    ip_protocol = "inet"
+    protocol    = "TCP"
+    source = {
+      net = opnsense_firewall_alias.living_room_desktop.name
+    }
+    destination = {
+      net  = "(self)"
+      port = opnsense_firewall_alias.fw_admin_ports.name
+    }
+    log = false
+  }
+}
+
 # Apps via the HAProxy t1 VIP on InfraServers.
 resource "opnsense_firewall_filter" "devices_to_haproxy_t1" {
   description = "Devices to the HAProxy t1 VIP (HTTP/HTTPS)"
@@ -180,33 +209,6 @@ resource "opnsense_firewall_filter" "devices_block_to_packer" {
       net = local.interface.packer
     }
     log = true
-  }
-}
-
-# The firewall's GUI/SSH from the living room desktop: with magic-pie (rule 301) the way in when the
-# internet, and so Tailscale, is down. Not from every Devices host, since the GUI has no 2FA yet.
-resource "opnsense_firewall_filter" "devices_living_room_desktop_to_fw_admin" {
-  description = "LivingRoomDesktop to the firewall GUI/SSH"
-  sequence    = 309
-  categories  = [opnsense_firewall_category.devices.id]
-
-  interface = {
-    interface = [local.interface.devices]
-  }
-
-  filter = {
-    action      = "pass"
-    direction   = "in"
-    ip_protocol = "inet"
-    protocol    = "TCP"
-    source = {
-      net = opnsense_firewall_alias.living_room_desktop.name
-    }
-    destination = {
-      net  = "(self)"
-      port = opnsense_firewall_alias.fw_admin_ports.name
-    }
-    log = false
   }
 }
 

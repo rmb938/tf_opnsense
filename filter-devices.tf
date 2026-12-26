@@ -10,10 +10,9 @@
 # build VMs on CloudServers52 over SSH) and the firewall's GUI/SSH. First, so no later Devices rule can lock
 # it out.
 module "devices_magic_pie_to_any" {
-  source            = "./modules/rule"
-  tier              = "exception"
-  index             = 0
-  sequence_override = 301
+  source = "./modules/rule"
+  tier   = "exception"
+  index  = 0
 
   description = "magic-pie (admin desktop) to anything"
   interfaces  = [local.interface.devices]
@@ -35,10 +34,9 @@ moved {
 # An exception, above every block, not just the GUI/SSH one: `(self)` includes the firewall's addresses in
 # the other VLANs (the GUI is used at 192.168.20.254 on MANAGEMENT), which the net blocks would catch first.
 module "devices_living_room_desktop_to_fw_admin" {
-  source            = "./modules/rule"
-  tier              = "exception"
-  index             = 1
-  sequence_override = 302
+  source = "./modules/rule"
+  tier   = "exception"
+  index  = 1
 
   description = "LivingRoomDesktop to the firewall GUI/SSH"
   interfaces  = [local.interface.devices]
@@ -61,10 +59,9 @@ moved {
 
 # Apps via the HAProxy t1 VIP on InfraServers.
 module "devices_to_haproxy_t1" {
-  source            = "./modules/rule"
-  tier              = "exception"
-  index             = 2
-  sequence_override = 303
+  source = "./modules/rule"
+  tier   = "exception"
+  index  = 2
 
   description = "Devices to the HAProxy t1 VIP (HTTP/HTTPS)"
   interfaces  = [local.interface.devices]
@@ -87,10 +84,9 @@ moved {
 
 # Plex on TrueNAS.
 module "devices_to_plex" {
-  source            = "./modules/rule"
-  tier              = "exception"
-  index             = 3
-  sequence_override = 304
+  source = "./modules/rule"
+  tier   = "exception"
+  index  = 3
 
   description = "Devices to Plex on TrueNAS"
   interfaces  = [local.interface.devices]
@@ -113,10 +109,9 @@ moved {
 
 # SMB to TrueNAS, only from the living room desktop (Windows uploads).
 module "devices_living_room_desktop_to_truenas_smb" {
-  source            = "./modules/rule"
-  tier              = "exception"
-  index             = 4
-  sequence_override = 305
+  source = "./modules/rule"
+  tier   = "exception"
+  index  = 4
 
   description = "LivingRoomDesktop to TrueNAS SMB"
   interfaces  = [local.interface.devices]
@@ -141,10 +136,9 @@ moved {
 # LivingRoomDesktop have their own exceptions now, and the GUI/SSH block would shadow these anyway); delete
 # after a few quiet days.
 module "devices_anti_lockout_https" {
-  source            = "./modules/rule"
-  tier              = "exception"
-  index             = 5
-  sequence_override = 313
+  source = "./modules/rule"
+  tier   = "exception"
+  index  = 5
 
   enabled     = false
   description = "Anti-Lockout Rule"
@@ -169,10 +163,9 @@ import {
 }
 
 module "devices_anti_lockout_http" {
-  source            = "./modules/rule"
-  tier              = "exception"
-  index             = 6
-  sequence_override = 326
+  source = "./modules/rule"
+  tier   = "exception"
+  index  = 6
 
   enabled     = false
   description = "Anti-Lockout Rule"

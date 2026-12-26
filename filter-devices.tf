@@ -1,11 +1,11 @@
 # Devices (lan)
 
 # B22 (inter-VLAN default deny): what Devices may reach in the other VLANs and on the firewall itself.
-# Sequences 301–310 sit above the anti-lockout pair and the default allow. The allows come first; the
-# blocks that make them the only way in (Devices → InfraServers, MANAGEMENT, CloudServers52 and the
-# firewall's GUI/SSH) follow in a later PR at 306–308 and 310. Until then these allows change nothing,
-# since the default allow below already passes the same traffic. v4 only: Devices have no stable v6
-# addresses, so v6 host allows wait until they do.
+# Sequences 301–310 sit above the anti-lockout pair and the default allow: the allows first, then logged
+# blocks (306–308, 310) that make them the only way from Devices into InfraServers, MANAGEMENT,
+# CloudServers52 and the firewall's GUI/SSH. Everything else (the internet, DHCP and DNS to the firewall)
+# still reaches the default allow or the automatic/floating rules. v4 only: Devices have no stable v6
+# addresses, so v6 host allows wait until they do, and the v6 blocks come in a later PR.
 
 # The admin desktop reaches everything: every VLAN (SSH to VMs, TrueNAS UI, IPMI on MANAGEMENT, Packer
 # build VMs on CloudServers52 over SSH) and the firewall's GUI/SSH. First, so no later Devices rule can lock
@@ -109,6 +109,80 @@ resource "opnsense_firewall_filter" "devices_living_room_desktop_to_truenas_smb"
   }
 }
 
+# Nothing else from Devices reaches the other VLANs: not the rest of InfraServers (OpenBao, Consul,
+# TrueNAS UI), MANAGEMENT (IPMI) or the Packer build VMs. Logged, so a missing exception shows in Live View.
+resource "opnsense_firewall_filter" "devices_block_to_infra" {
+  description = "Block Devices to InfraServers"
+  sequence    = 306
+  categories  = [opnsense_firewall_category.devices.id]
+
+  interface = {
+    interface = [local.interface.devices]
+  }
+
+  filter = {
+    action      = "block"
+    direction   = "in"
+    ip_protocol = "inet"
+    protocol    = "any"
+    source = {
+      net = local.interface.devices
+    }
+    destination = {
+      net = local.interface.infra
+    }
+    log = true
+  }
+}
+
+resource "opnsense_firewall_filter" "devices_block_to_mgmt" {
+  description = "Block Devices to MANAGEMENT"
+  sequence    = 307
+  categories  = [opnsense_firewall_category.devices.id]
+
+  interface = {
+    interface = [local.interface.devices]
+  }
+
+  filter = {
+    action      = "block"
+    direction   = "in"
+    ip_protocol = "inet"
+    protocol    = "any"
+    source = {
+      net = local.interface.devices
+    }
+    destination = {
+      net = local.interface.mgmt
+    }
+    log = true
+  }
+}
+
+resource "opnsense_firewall_filter" "devices_block_to_packer" {
+  description = "Block Devices to CloudServers52"
+  sequence    = 308
+  categories  = [opnsense_firewall_category.devices.id]
+
+  interface = {
+    interface = [local.interface.devices]
+  }
+
+  filter = {
+    action      = "block"
+    direction   = "in"
+    ip_protocol = "inet"
+    protocol    = "any"
+    source = {
+      net = local.interface.devices
+    }
+    destination = {
+      net = local.interface.packer
+    }
+    log = true
+  }
+}
+
 # The firewall's GUI/SSH from the living room desktop: with magic-pie (rule 301) the way in when the
 # internet, and so Tailscale, is down. Not from every Devices host, since the GUI has no 2FA yet.
 resource "opnsense_firewall_filter" "devices_living_room_desktop_to_fw_admin" {
@@ -136,8 +210,37 @@ resource "opnsense_firewall_filter" "devices_living_room_desktop_to_fw_admin" {
   }
 }
 
-# Copies of the automatic anti-lockout rule, as on MANAGEMENT.
+# The firewall's GUI/SSH from every other Devices host. Matches only TCP 22/80/443 to the firewall's own
+# addresses, so DHCP, DNS and NTP to the firewall still pass.
+resource "opnsense_firewall_filter" "devices_block_to_fw_admin" {
+  description = "Block Devices to the firewall GUI/SSH"
+  sequence    = 310
+  categories  = [opnsense_firewall_category.devices.id]
+
+  interface = {
+    interface = [local.interface.devices]
+  }
+
+  filter = {
+    action      = "block"
+    direction   = "in"
+    ip_protocol = "inet"
+    protocol    = "TCP"
+    source = {
+      net = local.interface.devices
+    }
+    destination = {
+      net  = "(self)"
+      port = opnsense_firewall_alias.fw_admin_ports.name
+    }
+    log = true
+  }
+}
+
+# Copies of the automatic anti-lockout rule, as on MANAGEMENT. Disabled by B22 (rules 301 and 309 are the
+# way in now, and rule 310 would shadow them anyway); delete after a few quiet days.
 resource "opnsense_firewall_filter" "devices_anti_lockout_https" {
+  enabled     = false
   description = "Anti-Lockout Rule"
   sequence    = 313
   categories  = [opnsense_firewall_category.devices.id]
@@ -165,6 +268,7 @@ import {
 }
 
 resource "opnsense_firewall_filter" "devices_anti_lockout_http" {
+  enabled     = false
   description = "Anti-Lockout Rule"
   sequence    = 326
   categories  = [opnsense_firewall_category.devices.id]

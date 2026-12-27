@@ -6,6 +6,28 @@
 # turns out to need on the LAN shows as a logged reject in Live View (filter on igb7): add an exception above
 # these for it.
 
+# step-ca's HTTPS API on the Pi. The `hardened` build (the bootstrap role's `step ca root`, pinned by
+# fingerprint) downloads the homelab root from it; later families inherit the file. An exception, so it
+# sits above the rfc1918 block.
+module "packer_to_step_ca" {
+  source = "./modules/rule"
+  tier   = "exception"
+  index  = 0
+
+  description = "CloudServers52 to step-ca (HTTPS)"
+  interfaces  = [local.interface.packer]
+  categories  = [opnsense_firewall_category.packer.id]
+  ip_protocol = "inet"
+  protocol    = "TCP"
+  src = {
+    net = local.interface.packer
+  }
+  dst = {
+    net  = "192.168.23.51"
+    port = "https"
+  }
+}
+
 # The firewall's GUI/SSH. Its own rule: `(self)` includes the firewall's WAN addresses, which rfc1918 doesn't cover.
 module "packer_block_to_fw_admin" {
   source = "./modules/rule"

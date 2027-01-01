@@ -24,10 +24,13 @@ import {
 }
 
 # Lets every internal network reach the firewall's own resolver on :53 (where the DNS redirect sends it).
+# Not logged: one state per query made it ~75% of all filterlog lines (~15/s, 2027-01-01). DNS visibility
+# is to come from Unbound's query log instead.
 module "floating_pass_dns_to_self" {
   source = "./modules/rule"
   tier   = "exception"
   index  = 1
+  log    = false
 
   description = "Allow DNS to firewall for All"
   interfaces  = local.internal_interfaces

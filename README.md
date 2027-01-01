@@ -51,6 +51,14 @@ A dedicated OPNsense user just for Terraform, not the admin account (System → 
 If a plan fails with a 403, the provider needs a privilege missing from this list. Add only that one and
 note it here.
 
+## Logging
+
+Every rule here logs except "Allow DNS to firewall for All" (see `filter.tf`, "Logging"), and `syslog.tf`
+sends the filter log to Elasticsearch. OPNsense's automatic rules log through settings the provider can't
+set, so they're kept by hand in Firewall → Settings, Logging tab:
+- Default block: on
+- Default pass: on
+
 ## Rollback
 
 Before each apply, note the newest entry in System → Configuration → History. If an apply breaks

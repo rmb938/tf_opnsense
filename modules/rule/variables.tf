@@ -39,6 +39,14 @@ variable "description" {
   type = string
 }
 
+# A logged pass rule writes one line per new state, a block or reject rule one line per packet.
+variable "log" {
+  description = "Log the packets this rule handles (filterlog, sent on to Elasticsearch by syslog.tf)."
+  type        = bool
+  default     = true
+  nullable    = false
+}
+
 variable "interfaces" {
   description = "Interface IDs (filter.tf `local.interface`). Several = a floating rule on those; [] = floating on all."
   type        = list(string)

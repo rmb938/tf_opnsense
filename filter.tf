@@ -18,8 +18,11 @@
 # addresses in every other VLAN, so a net block (e.g. Devices → MANAGEMENT) catches a GUI allow to
 # 192.168.20.254 first (B22b, #11).
 #
-# Logging: block rules log (the DNS/DoT blocks show who tries to bypass the firewall's resolver); pass rules
-# don't, since logging every allowed connection only fills the filter log.
+# Logging: every rule logs (pass, block and reject), except "Allow DNS to firewall for All" (filter-floating.tf),
+# so Elasticsearch has a record of each connection (syslog.tf). pf logs a pass rule once per new state and a
+# block rule once per packet. Measured 2027-01-01: ~5 lines/s without the DNS rule, ~21 with it. OPNsense's
+# automatic rules log through Firewall → Settings, Logging tab, "Default pass" and "Default block" (both on);
+# the provider has no resource for them, so they're set in the GUI (README "Logging").
 # The `import {}` blocks next to each rule record its UUID from the import (2026-12-26).
 
 # Each rule's `categories` point at categories.tf (GUI grouping only).

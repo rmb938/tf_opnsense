@@ -1,7 +1,8 @@
 # tf_opnsense
 
-Terraform for the OPNsense firewall (`https://pfsense.rmb938.me`): filter rules, aliases, Destination NAT
-and NPTv6. Every rule's description says why it exists, and changes go through a reviewed PR.
+Terraform for the OPNsense firewall (`https://pfsense.rmb938.me`): filter rules, aliases, Destination NAT,
+NPTv6 and the remote syslog destination. Every rule's description says why it exists, and changes go
+through a reviewed PR.
 
 Provider: [`browningluke/opnsense`](https://github.com/browningluke/terraform-provider-opnsense), pinned to
 an exact version. It is pre-1.0 ("no guarantee of stability", breaking changes until v1.0), so read every
@@ -42,6 +43,7 @@ A dedicated OPNsense user just for Terraform, not the admin account (System → 
   - `Firewall: Categories` (`api/firewall/category/*`)
   - `Firewall: NAT: Destination NAT` (`api/firewall/d_nat/*`)
   - `Firewall: NAT: NPTv6` (`api/firewall/npt/*`)
+  - `System: Settings: Logging` (`api/syslog/*`, for the remote syslog destination in `syslog.tf`)
 - API key: in the user's API keys section, `+`. OPNsense offers the key file (`key=` / `secret=`) for
   download once and doesn't keep the secret. Copy both values into a 1Password API Credential item (key → "key
   name", secret → "credential", plus the OPNsense hostname), then delete the downloaded file.

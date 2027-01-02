@@ -59,6 +59,13 @@ set, so they're kept by hand in Firewall → Settings, Logging tab:
 - Default block: on
 - Default pass: on
 
+DNS is logged by Unbound instead, one line per reply, sent on by `syslog.tf` (program `unbound`). The
+provider's Unbound settings resource would reset the settings it doesn't set, so this is also kept by hand,
+in Services → Unbound DNS → Advanced:
+- Log Replies (`log-replies`): on
+- Log Queries (`log-queries`): off (the reply line already has the query, plus rcode, time and cache hit)
+- Log Tag Query and Reply (`log-tag-queryreply`): off (Elastic's pipeline doesn't parse the tagged lines)
+
 ## Rollback
 
 Before each apply, note the newest entry in System → Configuration → History. If an apply breaks

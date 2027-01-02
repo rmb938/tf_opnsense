@@ -57,12 +57,14 @@ resource "opnsense_firewall_alias" "rfc1918" {
 }
 
 # A rule's port field takes one port, range or alias, so port lists are aliases.
-# The firewall's own admin services: SSH, GUI over HTTP (redirects to HTTPS) and HTTPS.
+# The firewall's own admin services: SSH, GUI over HTTP (redirects to HTTPS) and HTTPS, plus the node
+# exporter (os-node_exporter, 9100: plain HTTP, no auth, so only Prometheus may reach it; see
+# filter-infraservers.tf). MANAGEMENT and Tailscale have no block on this alias, so they still reach all four.
 resource "opnsense_firewall_alias" "fw_admin_ports" {
   name        = "fw_admin_ports"
   type        = "port"
-  description = "Firewall GUI/SSH ports"
-  content     = ["22", "80", "443"]
+  description = "Firewall GUI/SSH and node exporter ports"
+  content     = ["22", "80", "443", "9100"]
 }
 
 # HTTP and HTTPS, for the HAProxy t1 VIP.

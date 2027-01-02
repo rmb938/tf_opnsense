@@ -6,7 +6,28 @@
 # the automatic rules, and the internet on the default allow below. Every block is v4 + v6 (`inet46`; see
 # filter-devices.tf for how OPNsense expands it).
 
-# The firewall's GUI/SSH. Its own rule: `(self)` includes the firewall's WAN addresses, which no net block covers.
+# Prometheus scrapes the firewall's node exporter (B79). An exception, above every block: the exporter listens
+# on 192.168.20.254 (MANAGEMENT), which infra_block_to_mgmt catches, and 9100 is in fw_admin_ports.
+module "infra_prometheus_to_fw_node_exporter" {
+  source = "./modules/rule"
+  tier   = "exception"
+  index  = 0
+
+  description = "Prometheus to the firewall node exporter"
+  interfaces  = [local.interface.infra]
+  categories  = [opnsense_firewall_category.infra.id]
+  ip_protocol = "inet"
+  protocol    = "TCP"
+  src = {
+    net = "192.168.23.58"
+  }
+  dst = {
+    net  = "192.168.20.254"
+    port = "9100"
+  }
+}
+
+# The firewall's GUI/SSH (and node exporter). Its own rule: `(self)` includes the firewall's WAN addresses, which no net block covers.
 module "infra_block_to_fw_admin" {
   source = "./modules/rule"
   tier   = "block"
